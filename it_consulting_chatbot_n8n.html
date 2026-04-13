@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Mentor Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .chat-window { height: calc(100vh - 160px); }
+        
+        /* Glassmorphism Bubbles */
+        .mentor-msg {
+            background: white;
+            border: 1px solid #f1f5f9;
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .user-msg {
+            background: #2563eb;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        /* Animated Options */
+        .option-pill {
+            animation: slideUp 0.4s ease forwards;
+            transition: all 0.2s;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .option-pill:hover { background: #eff6ff; border-color: #3b82f6; transform: scale(1.02); }
+
+        /* Custom Scrollbar */
+        .chat-scroll::-webkit-scrollbar { width: 4px; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        
+        .typing-dot { width: 5px; height: 5px; background: #94a3b8; border-radius: 50%; animation: blink 1.4s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    </style>
+</head>
+<body class="flex justify-center items-center h-screen">
+
+    <div class="w-full max-w-lg bg-white h-full sm:h-[90vh] sm:rounded-[28px] shadow-xl flex flex-col overflow-hidden border border-slate-100">
+        <header class="px-6 py-4 border-b flex items-center justify-between bg-white/80 backdrop-blur-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold text-slate-800 tracking-tight">Career Mentor</h1>
+                    <span class="text-[10px] text-green-500 font-bold uppercase tracking-widest flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Personal Guide
+                    </span>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="text-slate-300 hover:text-blue-600 transition-colors"><i class="fas fa-redo-alt text-xs"></i></button>
+        </header>
+
+        <div id="chat-box" class="chat-window overflow-y-auto px-5 py-6 space-y-6 bg-slate-50/30 chat-scroll flex-1">
+            </div>
+
+        <div id="options-wrap" class="px-5 py-3 flex flex-wrap gap-2 bg-transparent"></div>
+
+        <footer class="p-4 bg-white border-t border-slate-50">
+            <form id="chat-form" class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+                <input type="text" id="user-input" autocomplete="off" placeholder="Yahan likhein..." 
+                    class="flex-1 bg-transparent border-none focus:ring-0 text-sm px-3 py-2 text-slate-700">
+                <button type="submit" class="bg-blue-600 text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-blue-700 active:scale-90 transition-all shadow-md shadow-blue-100">
+                    <i class="fas fa-arrow-up text-xs"></i>
+                </button>
+            </form>
+        </footer>
+    </div>
+
+    <script>
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatBox = document.getElementById('chat-box');
+        const optionsWrap = document.getElementById('options-wrap');
+
+        const WEBHOOK_URL = 'https://regexinan.app.n8n.cloud/webhook/0b695cff-5450-4624-862d-ad519c55268a/chat'; 
+        const sessionId = "mentor_" + Math.random().toString(36).substr(2, 9);
+
+        // Smooth Typewriter Logic
+        function typeEffect(element, text, callback) {
+            let i = 0;
+            const speed = 25; // Milliseconds per character
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    if(callback) callback();
+                }
+            }
+            type();
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.id = 'typing-indicator';
+            div.className = 'flex gap-1 ml-2 py-2';
+            div.innerHTML = `<div class="typing-dot"></div><div class="typing-dot" style="animation-delay:0.2s"></div><div class="typing-dot" style="animation-delay:0.4s"></div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendMessage(text, isUser) {
+            document.getElementById('typing-indicator')?.remove();
+            
+            const row = document.createElement('div');
+            row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = `${isUser ? 'user-msg shadow-lg shadow-blue-100' : 'mentor-msg'} px-4 py-3 max-w-[85%] text-[13px] leading-relaxed font-medium`;
+            
+            row.appendChild(bubble);
+            chatBox.appendChild(row);
+
+            if (isUser) {
+                bubble.innerText = text;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } else {
+                // Separate options from text
+                const parts = text.split(/(\d+\.\s*[^\n]+)/g);
+                const mainText = parts.filter(p => !p.match(/^\d+\./)).join(' ').trim();
+                const options = text.match(/(\d+\.\s*[^\n]+)/g);
+
+                typeEffect(bubble, mainText, () => {
+                    if (options) renderOptions(options);
+                });
+            }
+        }
+
+        function renderOptions(options) {
+            optionsWrap.innerHTML = '';
+            options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-pill bg-white border border-slate-200 text-blue-600 px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:border-blue-500 hover:text-blue-700 transition-all";
+                btn.innerText = opt.replace(/^\d+\.\s*/, '').trim();
+                btn.style.animationDelay = (idx * 0.1) + 's';
+                btn.onclick = () => handleAction(opt.trim());
+                optionsWrap.appendChild(btn);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function handleAction(msg) {
+            if (!msg) return;
+            appendMessage(msg, true);
+            userInput.value = '';
+            optionsWrap.innerHTML = '';
+            showTyping();
+
+            try {
+                const res = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chatInput: msg, sessionId: sessionId })
+                });
+                const data = await res.json();
+                appendMessage(data.output || data[0].output, false);
+            } catch (err) {
+                appendMessage("Network issue hai, ek baar check karein.", false);
+            }
+        }
+
+        chatForm.addEventListener('submit', e => {
+            e.preventDefault();
+            handleAction(userInput.value.trim());
+        });
+
+        window.onload = () => {
+            setTimeout(() => {
+                appendMessage("Namaste! 🙏 Main aapka career mentor hoon. Chaliye shuru karte hain. Sabse pehle, aapka naam kya hai?", false);
+            }, 500);
+        };
+    </script>
+</body>
+</html>

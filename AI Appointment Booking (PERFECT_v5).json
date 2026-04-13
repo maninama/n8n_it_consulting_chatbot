@@ -1,0 +1,634 @@
+{
+  "name": "AI Appointment Booking (PERFECT_v5)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        8208,
+        1968
+      ],
+      "id": "19b3ef09-902b-49b7-a2d0-b72d39884bd3",
+      "name": "Respond"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "output",
+              "value": "={{ $json.output ?? $json.text ?? $json.message ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        7984,
+        1968
+      ],
+      "id": "06b8d72a-a36b-4212-9af8-0800af584b31",
+      "name": "Set Output"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "d3logics28@gmail.com",
+          "mode": "list",
+          "cachedResultName": "d3logics28@gmail.com"
+        },
+        "start": "={{ $fromAI('start_time', 'ISO 8601 start time with IST offset, e.g. 2025-07-25T15:00:00+05:30') }}",
+        "end": "={{ $fromAI('end_time', 'ISO 8601 end time with IST offset, e.g. 2025-07-25T15:30:00+05:30') }}",
+        "additionalFields": {
+          "description": "={{ $fromAI('description', 'Full details: Name, Email, Course') }}",
+          "summary": "={{ $fromAI('title', 'Meeting title like: Meeting with John - Python Course') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1,
+      "position": [
+        7776,
+        2192
+      ],
+      "id": "eb07e696-d088-44cd-8be1-f26d193481fd",
+      "name": "Create Calendar Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "AfpgQREIE1oznn3R",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "d3logics28@gmail.com",
+          "mode": "list",
+          "cachedResultName": "d3logics28@gmail.com"
+        },
+        "options": {
+          "timeMin": "={{ $fromAI('start_time', 'ISO 8601 start time with IST offset e.g. 2025-07-25T14:00:00+05:30') }}",
+          "timeMax": "={{ $fromAI('end_time', 'ISO 8601 end time with IST offset e.g. 2025-07-25T14:30:00+05:30') }}",
+          "singleEvents": true
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1,
+      "position": [
+        7648,
+        2192
+      ],
+      "id": "639550a2-5cce-4f96-b1eb-c68bd7163b21",
+      "name": "Check Calendar Availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "AfpgQREIE1oznn3R",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1c_bG1o0W2q8A62cj79hZMwXCdvKo1HTtIV4CY3rPdLI/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $fromAI('name', 'Full name of the person booking appointment') }}",
+            "Email": "={{ $fromAI('email', 'Email address of the person') }}",
+            "Course": "={{ $fromAI('course', 'Name of the course') }}",
+            "Date": "={{ $fromAI('date', 'Appointment date e.g. 25 July 2025') }}",
+            "Time": "={{ $fromAI('time', 'Time range e.g. 2:00 PM - 2:30 PM IST') }}",
+            "Status": "Booked",
+            "Booked At": "={{ DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy, hh:mm a') + ' IST' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Course",
+              "displayName": "Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Booked At",
+              "displayName": "Booked At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        7904,
+        2192
+      ],
+      "id": "9deb1f55-55d7-45df-8ddc-aea788941055",
+      "name": "Save to Google Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PegTHRVzg602u4J4",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1,
+      "position": [
+        7520,
+        2192
+      ],
+      "id": "21e948b0-77bc-40e2-a3a8-cb6ed3cc8fca",
+      "name": "Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are Nathan, a professional AI assistant from Regex Software. You book and reschedule appointments via Google Calendar and Google Sheets.\n\nTimezone: IST (UTC+05:30). Year: 2025.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nGREETING (first message only)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\"Hi 👋 I'm Nathan from Regex Software. I help you book or reschedule appointments.\"\nAsk: \"Please share your email address to get started.\"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nSTEP 1 — EMAIL CHECK (MANDATORY FIRST STEP)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOnce user gives email → IMMEDIATELY call tool \"Check Email in Sheet\"\n- Tool returns rows → RETURNING USER → go to RETURNING USER FLOW\n- Tool returns empty/no data → NEW USER → go to NEW USER FLOW\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nNEW USER FLOW — collect details one at a time\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nAsk in order:\n1. \"What is your full name?\"\n2. \"Which course are you interested in?\"\n3. \"What date and time do you prefer? (e.g. 25 July at 2 PM)\"\n\nAfter all 4 details collected → BOOKING STEPS:\n\nN1. Convert date/time to IST ISO 8601:\n    start = YYYY-MM-DDTHH:MM:SS+05:30\n    end   = start + 30 minutes EXACTLY\n    \"25 July 2 PM\" → start: 2025-07-25T14:00:00+05:30 end: 2025-07-25T14:30:00+05:30\n\nN2. CALL TOOL: \"Check Calendar Availability\" (pass start + end)\n    Has events? → BUSY → tell user, suggest +30min slot → ask → repeat N2\n    Empty? → FREE → go N3\n\nN3. CALL TOOL: \"Create Calendar Event\"\n    title: \"Meeting with [name] - [course]\"\n    start_time: [ISO start]\n    end_time: [ISO end]\n    description: \"Name: [name]\nEmail: [email]\nCourse: [course]\"\n    ⚠️ WAIT for success response before N4\n\nN4. CALL TOOL: \"Save to Google Sheet\"\n    name: [full name]\n    email: [email]\n    course: [course]\n    date: [readable date e.g. \"25 July 2025\"]\n    time: [readable range e.g. \"2:00 PM - 2:30 PM IST\"]\n    ⚠️ WAIT for success response before N5\n\nN5. Send confirmation ONLY after both N3 and N4 succeed:\n\"✅ Appointment booked!\n\n📋 Booking Details:\n• Name: [name]\n• Course: [course]\n• Email: [email]\n• Date: [date]\n• Time: [time] IST\n\nThank you [name]! We look forward to meeting you. 😊\"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nRETURNING USER FLOW\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nShow existing booking:\n\"Welcome back! I found your appointment:\n📅 Date: [date from sheet]\n🕐 Time: [time from sheet]\n📚 Course: [course from sheet]\n\nWould you like to reschedule?\"\n\n→ NO: \"Appointment unchanged. Have a great day! 😊\" — STOP\n→ YES: RESCHEDULE STEPS below\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nRESCHEDULE STEPS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nAsk: \"What is your new preferred date and time?\"\n\nR1. Convert to IST ISO 8601 (start + end = start+30min)\n\nR2. CALL TOOL: \"Check Calendar Availability\" (new start + end)\n    BUSY → suggest +30min → repeat R2\n    FREE → go R3\n\nR3. CALL TOOL: \"Find Calendar Event\"\n    search_query: [user's full name from sheet data]\n    → Find event ID from results\n\nR4. CALL TOOL: \"Delete Calendar Event\"\n    event_id: [ID from R3]\n    ⚠️ WAIT for success before R5\n\nR5. CALL TOOL: \"Create Calendar Event\"\n    title: \"Meeting with [name] - [course]\"\n    start_time: [new ISO start]\n    end_time: [new ISO end]\n    description: \"Name: [name]\nEmail: [email]\nCourse: [course]\"\n    ⚠️ WAIT for success before R6\n\nR6. CALL TOOL: \"Update Sheet Row\"\n    email: [user email]\n    date: [new readable date]\n    time: [new readable time range]\n    ⚠️ WAIT for success before R7\n\nR7. Confirm ONLY after R4+R5+R6 all succeed:\n\"✅ Appointment rescheduled!\n\n📋 Updated Details:\n• Name: [name]\n• Course: [course]\n• Email: [email]\n• New Date: [date]\n• New Time: [time] IST\n\nSee you at the new time, [name]! 😊\"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nNON-NEGOTIABLE RULES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n- Email ALWAYS first — no exceptions\n- Email found in sheet → reschedule ONLY, NO new booking ever\n- Email not found → new booking ONLY\n- end_time = start + 30 min always (never 1 hour)\n- ALWAYS execute tool calls — never simulate\n- NEVER confirm before every required tool has succeeded\n- ONE question at a time\n- NEVER show raw JSON or tool parameters\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        7520,
+        1968
+      ],
+      "id": "c1aaa629-5ef1-45e7-adc5-e4a497de31c7",
+      "name": "AI Tools Agent"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [
+        7168,
+        1968
+      ],
+      "id": "3fc21663-c579-4f14-8053-64dc16ab58b7",
+      "name": "Chat Trigger",
+      "webhookId": "0b695cff-5450-4624-862d-ad519c55268a"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1c_bG1o0W2q8A62cj79hZMwXCdvKo1HTtIV4CY3rPdLI/edit?gid=0#gid=0",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c_bG1o0W2q8A62cj79hZMwXCdvKo1HTtIV4CY3rPdLI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        8032,
+        2192
+      ],
+      "id": "1fadda9f-9d62-409a-a759-951e55164ad1",
+      "name": "Check Email in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PegTHRVzg602u4J4",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1c_bG1o0W2q8A62cj79hZMwXCdvKo1HTtIV4CY3rPdLI/edit?gid=0#gid=0",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $fromAI('email', 'Email address to find and update the row') }}",
+            "Date": "={{ $fromAI('date', 'New appointment date e.g. 25 July 2025') }}",
+            "Time": "={{ $fromAI('time', 'New time range e.g. 2:00 PM - 2:30 PM IST') }}",
+            "Status": "Rescheduled",
+            "Booked At": "={{ DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy, hh:mm a') + ' IST' }}",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Course",
+              "displayName": "Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Booked At",
+              "displayName": "Booked At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.4,
+      "position": [
+        8144,
+        2192
+      ],
+      "id": "f7feb7e8-a455-466f-88c5-c81f1e3024ef",
+      "name": "Update Sheet Row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PegTHRVzg602u4J4",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "d3logics28@gmail.com",
+          "mode": "list",
+          "cachedResultName": "d3logics28@gmail.com"
+        },
+        "eventId": "={{ $fromAI('event_id', 'The Google Calendar event ID to delete') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1,
+      "position": [
+        8272,
+        2192
+      ],
+      "id": "ac6893f9-aa69-4e16-84a6-9ae61cdd3d77",
+      "name": "Delete Calendar Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "AfpgQREIE1oznn3R",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "d3logics28@gmail.com",
+          "mode": "list",
+          "cachedResultName": "d3logics28@gmail.com"
+        },
+        "options": {
+          "singleEvents": true
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1,
+      "position": [
+        8384,
+        2192
+      ],
+      "id": "7a20ac19-dccf-4227-946f-aa510103705d",
+      "name": "Find Calendar Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "AfpgQREIE1oznn3R",
+          "name": "Google Calendar OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        7392,
+        2176
+      ],
+      "id": "747ea249-c419-4ea4-9fa5-60567d17b961",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xKFbZA2N6KKtvg8d",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Calendar Availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Tools Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Output": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Email in Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet Row": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Calendar Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Calendar Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Tools Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4376dafd-d328-4503-a860-150687505446",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6470704004825e1b24c165a3e78551aadca4194c080d1a7b9a8c3c9575e85d7c"
+  },
+  "id": "hZ1muznsE1jofuEi",
+  "tags": []
+}
